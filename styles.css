@@ -45,6 +45,16 @@ body {
   transform: translateY(-2%);
 }
 
+.mark {
+  display: block;
+  height: 57px;
+  width: auto;
+  margin: 0 auto 1.15rem;
+  opacity: 0.88;
+  filter: drop-shadow(0 0 18px rgba(200, 212, 235, 0.14));
+  pointer-events: none;
+}
+
 .title {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-weight: 300;
