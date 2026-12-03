@@ -9,13 +9,14 @@
 
   // Easily tunable parameters for the night-sky / visual-noise balance
   const CONFIG = {
-    starAreaDivisor: 1, // Higher = sparser stars
-    minStars: 60,
-    maxStars: 5000,
-    noiseAreaDivisor: 34, // Ephemeral visual-noise specks
-    minNoise: 18,
-    maxNoise: 580,
-    driftSpeed: prefersReducedMotion ? 2.5 : 12, // px/sec
+    starAreaDivisor: 300, // Pixels² per star — scales star count proportionally to screen area
+    minStars: 80,
+    maxStars: 9000,
+    noiseAreaDivisor: 2400, // Ephemeral visual-noise specks, proportional to screen area
+    minNoise: 20,
+    maxNoise: 1200,
+    globalDriftSpeed: prefersReducedMotion ? 1.5 : 7.5, // Slow collective bottom-right -> top-left drift (px/sec)
+    driftSpeed: prefersReducedMotion ? 0.6 : 2.6, // Subtle individual wander (px/sec)
     repelRadius: 135,
     repelStrength: prefersReducedMotion ? 18 : 200,
     maxPushSpeed: 420,
@@ -26,14 +27,15 @@
     maxSparks: 260,
   };
 
-  // Pronounced nocturnal tints: moonlight silver, cold starlight blue, twilight violet, ice cyan, warm amber
+  // Subtle nocturnal tints: mostly starlight white/silver with understated cool & warm hints
   const STAR_PALETTE = [
-    [224, 232, 250], // moonlight silver-blue
-    [138, 178, 255], // cold starlight blue
-    [118, 152, 245], // deep nocturnal blue
-    [176, 154, 248], // twilight violet
-    [144, 212, 244], // ice cyan
-    [244, 212, 168], // warm distant amber
+    [236, 239, 246], // starlight white
+    [232, 236, 245], // moonlight silver
+    [206, 218, 244], // soft cool blue
+    [198, 210, 238], // muted nocturnal blue
+    [216, 210, 238], // whisper violet
+    [210, 228, 240], // pale ice
+    [240, 232, 218], // faint warm cream
   ];
 
   let width = 0;
@@ -259,11 +261,32 @@
     };
   }
 
+  function respawnAtBottomOrRight(star, pad) {
+    // Weight bottom vs right edge proportionally by viewport dimensions for uniform density
+    if (Math.random() < width / (width + height)) {
+      star.x = rand(0, width + pad);
+      star.y = height + rand(2, pad);
+    } else {
+      star.x = width + rand(2, pad);
+      star.y = rand(0, height + pad);
+    }
+    star.vx = star.baseVx;
+    star.vy = star.baseVy;
+    star.bounceCooldown = 0;
+  }
+
   function createStar(randomPhase = true) {
     const angle = rand(0, Math.PI * 2);
-    const speed = rand(0.28, 1) * CONFIG.driftSpeed;
+    const localSpeed = rand(0.25, 1) * CONFIG.driftSpeed;
     const isSlightlyBrighter = Math.random() < 0.14;
     const color = STAR_PALETTE[Math.floor(Math.random() * STAR_PALETTE.length)];
+
+    // Collective slow drift from bottom-right toward top-left with subtle depth parallax
+    const depthFactor = isSlightlyBrighter ? rand(0.95, 1.35) : rand(0.65, 1.15);
+    const skyVx = -Math.SQRT1_2 * CONFIG.globalDriftSpeed * depthFactor;
+    const skyVy = -Math.SQRT1_2 * CONFIG.globalDriftSpeed * depthFactor;
+    const baseVx = skyVx + Math.cos(angle) * localSpeed;
+    const baseVy = skyVy + Math.sin(angle) * localSpeed;
 
     let x = rand(0, width);
     let y = rand(0, height);
@@ -276,10 +299,10 @@
     return {
       x,
       y,
-      baseVx: Math.cos(angle) * speed,
-      baseVy: Math.sin(angle) * speed,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
+      baseVx,
+      baseVy,
+      vx: baseVx,
+      vy: baseVy,
       wanderPhase: rand(0, Math.PI * 2),
       wanderRate: rand(0.18, 0.55),
       radius: isSlightlyBrighter ? rand(1.05, 1.5) : rand(0.45, 1.05),
@@ -318,11 +341,12 @@
     }
 
     const duration = rand(0.4, 1.9);
+    const moteSkyDrift = -Math.SQRT1_2 * CONFIG.globalDriftSpeed * 0.85;
     return {
       x,
       y,
-      vx: rand(-5, 5),
-      vy: rand(-5, 5),
+      vx: moteSkyDrift + rand(-3, 3),
+      vy: moteSkyDrift + rand(-3, 3),
       size: rand(0.55, 1.0),
       age: randomAge ? rand(0, duration) : 0,
       duration,
@@ -548,13 +572,6 @@
                   s.vx += nx * (20 - outNormalSpeed);
                   s.vy += ny * (20 - outNormalSpeed);
                 }
-
-                // Reflect base drift so the star meanders away after bouncing
-                const baseDot = s.baseVx * nx + s.baseVy * ny;
-                if (baseDot < 0) {
-                  s.baseVx -= 2 * baseDot * nx;
-                  s.baseVy -= 2 * baseDot * ny;
-                }
               }
 
               s.x = lastFreeX + nx * 1.25;
@@ -579,11 +596,12 @@
         s.y = nextY;
       }
 
-      // Wrap smoothly around screen edges
-      if (s.x < -pad) s.x = width + pad;
-      else if (s.x > width + pad) s.x = -pad;
-      if (s.y < -pad) s.y = height + pad;
-      else if (s.y > height + pad) s.y = -pad;
+      // Respawn stars that exit the left or upper boundaries along the bottom or right edges
+      if (s.x < -pad || s.y < -pad) {
+        respawnAtBottomOrRight(s, pad);
+      } else if (s.x > width + pad * 3 || s.y > height + pad * 3) {
+        respawnAtBottomOrRight(s, pad);
+      }
 
       // Quietly relocate occasionally while invisible so the sky never feels static
       if (lifeAlpha === 0) {
