@@ -55,19 +55,8 @@ body {
   text-shadow: 0 0 28px rgba(200, 212, 235, 0.14);
 }
 
-.subtitle {
-  margin-top: 1.05rem;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 200;
-  font-size: clamp(0.72rem, 1.3vw, 0.9rem);
-  line-height: 1.6;
-  letter-spacing: 0.34em;
-  padding-left: 0.34em;
-  color: rgba(174, 182, 198, 0.62);
-}
-
 .links {
-  margin-top: 1.85rem;
+  margin-top: 1.45rem;
   display: flex;
   align-items: center;
   justify-content: center;
