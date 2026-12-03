@@ -1,0 +1,106 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000000;
+  color: #e8ecf4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.reveal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  pointer-events: none;
+}
+
+.copy {
+  text-align: center;
+  transform: translateY(-2%);
+}
+
+.title {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 300;
+  font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+  line-height: 1.15;
+  letter-spacing: normal;
+  color: rgba(235, 238, 246, 0.88);
+  text-shadow: 0 0 28px rgba(200, 212, 235, 0.14);
+}
+
+.subtitle {
+  margin-top: 1.05rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 200;
+  font-size: clamp(0.72rem, 1.3vw, 0.9rem);
+  line-height: 1.6;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: rgba(174, 182, 198, 0.62);
+}
+
+.links {
+  margin-top: 1.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.55rem;
+  pointer-events: auto;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  color: rgba(182, 190, 206, 0.54);
+  text-decoration: none;
+  transition: color 220ms ease, transform 220ms ease, filter 220ms ease;
+}
+
+.icon-link svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+.icon-link:hover,
+.icon-link:focus-visible {
+  color: rgba(238, 242, 252, 0.94);
+  transform: translateY(-1.5px);
+  filter: drop-shadow(0 0 9px rgba(164, 190, 255, 0.36));
+  outline: none;
+}
+
+.icon-link:focus-visible {
+  box-shadow: 0 0 0 1px rgba(182, 202, 255, 0.45);
+}
